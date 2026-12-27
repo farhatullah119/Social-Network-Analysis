@@ -1,0 +1,14 @@
+--- Given data ---
+Degrees: {'Ali': 2, 'Sara': 2, 'Omar': 3, 'Hina': 2, 'Bilal': 1}
+Centrality: {'Ali': 0.5, 'Sara': 0.5, 'Omar': 0.75, 'Hina': 0.5, 'Bilal': 0.25}
+Most connected: Omar
+
+--- Own test 1: new friendships for Bilal ---
+Degrees: {'Ali': 3, 'Sara': 3, 'Omar': 4, 'Hina': 2, 'Bilal': 4}
+Centrality: {'Ali': 0.75, 'Sara': 0.75, 'Omar': 1.0, 'Hina': 0.5, 'Bilal': 1.0}
+Most connected: Omar, Bilal
+
+--- Own test 2: a chain of four people ---
+Degrees: {'Aman': 1, 'Zara': 2, 'Kamran': 2, 'Noor': 1}
+Centrality: {'Aman': 0.33, 'Zara': 0.67, 'Kamran': 0.67, 'Noor': 0.33}
+Most connected: Zara, Kamran

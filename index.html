@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Social Network Analysis</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#1f2933;font:16px/1.6 system-ui,"Segoe UI",sans-serif}header{background:#1b2a4a;color:#fff;text-align:center;padding:40px 18px;border-bottom:5px solid #f4a340}h1{margin:0 0 8px;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.2}
+header a{display:inline-block;margin:16px 5px 0;padding:10px 20px;border-radius:6px;background:#fff;color:#1b2a4a;font-weight:600;text-decoration:none}main{max-width:860px;margin:auto;padding:0 14px 32px}section{background:#fff;border:1px solid #e0e6ee;border-radius:10px;padding:18px;margin-top:18px}h2{margin:0 0 12px;color:#1b2a4a}
+input{font:inherit;padding:9px;border:1px solid #c6d0dd;border-radius:6px;width:100%;min-width:0}button{font:600 .92rem system-ui;padding:9px 14px;border:0;border-radius:6px;background:#1b2a4a;color:#fff;cursor:pointer}button.alt{background:#e8edf5;color:#1b2a4a}
+.form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#chips button{background:#eef2f7;color:#1f2933;font-weight:500}svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e0e6ee;text-align:left}tr.top td{background:#fff2e0;font-weight:700}#top{font-size:1.15rem;font-weight:700;margin-top:12px}#msg{color:#a4550b;min-height:1.6em;margin:6px 0 0}
+pre{background:#101a2e;color:#dce7ff;padding:14px;border-radius:8px;overflow-x:auto;font-size:.8rem}</style></head><body>
+<header><h1>Social Network Analysis</h1><div>Farhat Ullah · Roll No 48 · Task 48<br>Data Science, 5th Semester · University of Malakand</div><a href="report.pdf">PDF report</a><a href="social_network.py">Python code</a></header><main>
+<section><h2>Build a network</h2><form class="form" id="form"><input id="a" placeholder="First person" aria-label="First person" maxlength="14"><input id="b" placeholder="Second person" aria-label="Second person" maxlength="14"><button>Add</button></form><p id="msg" role="status"></p>
+<div class="bar"><button class="alt" id="t0">Task data</button><button class="alt" id="t1">Own test 1</button><button class="alt" id="t2">Own test 2</button><button class="alt" id="clear">Clear</button></div><p>Tap a friendship to remove it:</p><div class="bar" id="chips"></div></section>
+<section><h2>Network graph</h2><svg id="g" viewBox="0 0 500 400" role="img" aria-label="Friendship graph"></svg><div id="top"></div></section>
+<section><h2>Degree and centrality</h2><table><thead><tr><th>Person</th><th>Degree</th><th>Centrality</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section><h2>Method</h2><p><b>Degree</b> is the number of friends a person has. <b>Degree centrality</b> is degree ÷ (number of people − 1). The person with the highest degree is the most connected.</p></section>
+<section><h2>Python output</h2><pre>--- Given data ---
+Degrees: {&#x27;Ali&#x27;: 2, &#x27;Sara&#x27;: 2, &#x27;Omar&#x27;: 3, &#x27;Hina&#x27;: 2, &#x27;Bilal&#x27;: 1}
+Centrality: {&#x27;Ali&#x27;: 0.5, &#x27;Sara&#x27;: 0.5, &#x27;Omar&#x27;: 0.75, &#x27;Hina&#x27;: 0.5, &#x27;Bilal&#x27;: 0.25}
+Most connected: Omar
+
+--- Own test 1: new friendships for Bilal ---
+Degrees: {&#x27;Ali&#x27;: 3, &#x27;Sara&#x27;: 3, &#x27;Omar&#x27;: 4, &#x27;Hina&#x27;: 2, &#x27;Bilal&#x27;: 4}
+Centrality: {&#x27;Ali&#x27;: 0.75, &#x27;Sara&#x27;: 0.75, &#x27;Omar&#x27;: 1.0, &#x27;Hina&#x27;: 0.5, &#x27;Bilal&#x27;: 1.0}
+Most connected: Omar, Bilal
+
+--- Own test 2: a chain of four people ---
+Degrees: {&#x27;Aman&#x27;: 1, &#x27;Zara&#x27;: 2, &#x27;Kamran&#x27;: 2, &#x27;Noor&#x27;: 1}
+Centrality: {&#x27;Aman&#x27;: 0.33, &#x27;Zara&#x27;: 0.67, &#x27;Kamran&#x27;: 0.67, &#x27;Noor&#x27;: 0.33}
+Most connected: Zara, Kamran
+</pre></section><section><h2>Source code</h2><pre># Name       : Farhat Ullah
+# Roll No    : 48
+# Department : Data Science, 5th Semester
+# University : University of Malakand
+# Task No    : 48 - Social Network Analysis
+# Libraries  : pip install networkx matplotlib
+
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)  # save the chart to a file without opening a window
+import matplotlib.pyplot as plt
+import networkx as nx
+
+# Friendships given in the task (each pair is one undirected edge)
+TASK_EDGES = [(&quot;Ali&quot;, &quot;Sara&quot;), (&quot;Ali&quot;, &quot;Omar&quot;), (&quot;Sara&quot;, &quot;Omar&quot;),
+              (&quot;Omar&quot;, &quot;Hina&quot;), (&quot;Hina&quot;, &quot;Bilal&quot;)]
+
+
+def analyse(edges):
+    &quot;&quot;&quot;Build the graph, then print degrees, centrality and the top person(s).&quot;&quot;&quot;
+    # Step 1: build the undirected graph
+    graph = nx.Graph()
+    graph.add_edges_from(edges)
+
+    # Step 2: degree = number of friends
+    degrees = dict(graph.degree())
+    # Degree centrality = degree / (number of people - 1)
+    centrality = {person: round(value, 2)
+                  for person, value in nx.degree_centrality(graph).items()}
+
+    # Step 3: most connected person (all of them if there is a tie)
+    highest = max(degrees.values())
+    top = [person for person, degree in degrees.items() if degree == highest]
+
+    print(&quot;Degrees:&quot;, degrees)
+    print(&quot;Centrality:&quot;, centrality)
+    print(&quot;Most connected:&quot;, &quot;, &quot;.join(top))
+    return graph, top
+
+
+def draw(graph, top, filename):
+    &quot;&quot;&quot;Save a picture of the network; the most connected person is orange.&quot;&quot;&quot;
+    colours = [&quot;#f4a340&quot; if person in top else &quot;#7fb3d5&quot; for person in graph]
+    plt.figure(figsize=(7, 5))
+    nx.draw_networkx(graph, nx.spring_layout(graph, seed=4), node_color=colours,
+                     node_size=1800, font_size=11, edge_color=&quot;#8899a6&quot;, width=2)
+    plt.title(&quot;Friendship network&quot;)
+    plt.axis(&quot;off&quot;)
+    plt.tight_layout()
+    plt.savefig(filename, dpi=160)
+    plt.close()
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;--- Given data ---&quot;)
+    network, leaders = analyse(TASK_EDGES)
+    draw(network, leaders, &quot;network.png&quot;)
+
+    # Own test 1: Bilal gets three new friends and ties with Omar for first place
+    print(&quot;\n--- Own test 1: new friendships for Bilal ---&quot;)
+    analyse(TASK_EDGES + [(&quot;Bilal&quot;, &quot;Ali&quot;), (&quot;Bilal&quot;, &quot;Sara&quot;), (&quot;Bilal&quot;, &quot;Omar&quot;)])
+
+    # Own test 2: a different network where two people tie for first place
+    print(&quot;\n--- Own test 2: a chain of four people ---&quot;)
+    analyse([(&quot;Aman&quot;, &quot;Zara&quot;), (&quot;Zara&quot;, &quot;Kamran&quot;), (&quot;Kamran&quot;, &quot;Noor&quot;)])
+</pre></section></main>
+<script>
+const TASK=[["Ali","Sara"],["Ali","Omar"],["Sara","Omar"],["Omar","Hina"],["Hina","Bilal"]];
+const TESTS=[TASK,TASK.concat([["Bilal","Ali"],["Bilal","Sara"],["Bilal","Omar"]]),[["Aman","Zara"],["Zara","Kamran"],["Kamran","Noor"]]];
+let edges=TASK.slice();
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+// Round to 2 places the same way Python does (exact halves go to the even digit)
+function round2(x){const s=x*8;if(Number.isInteger(s)&&s%2){const n=Math.floor(x*100);return (n%2?n+1:n)/100;}return Number(x.toFixed(2));}
+const py=v=>Number.isInteger(v)?v+".0":String(v);
+function analyse(){const d=new Map();edges.forEach(e=>e.forEach(p=>d.set(p,(d.get(p)||0)+1)));
+const max=Math.max(0,...d.values()),n=d.size;
+return{people:[...d.keys()],degree:d,cent:p=>py(round2(d.get(p)/(n-1))),top:[...d.keys()].filter(p=>d.get(p)===max)};}
+function render(){const r=analyse(),n=r.people.length,pos={};
+r.people.forEach((p,i)=>{const t=2*Math.PI*i/n-Math.PI/2;pos[p]=[250+170*Math.cos(t),200+150*Math.sin(t)];});
+$("g").innerHTML=edges.map(([a,b])=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="#9aa8ba" stroke-width="2.5"/>`).join("")+r.people.map(p=>`<circle cx="${pos[p][0]}" cy="${pos[p][1]}" r="34" fill="${r.top.includes(p)?"#f4a340":"#8ec3e6"}"/><text x="${pos[p][0]}" y="${pos[p][1]+5}" text-anchor="middle" font-size="14">${esc(p)}</text>`).join("");
+$("rows").innerHTML=r.people.map(p=>`<tr class="${r.top.includes(p)?"top":""}"><td>${esc(p)}</td><td>${r.degree.get(p)}</td><td>${r.cent(p)}</td></tr>`).join("");
+$("top").textContent=n?"Most connected: "+r.top.join(", "):"Add a friendship to begin.";
+$("chips").innerHTML="";edges.forEach(([a,b],i)=>{const c=document.createElement("button");c.type="button";c.textContent=a+" – "+b+"  ✕";c.onclick=()=>{edges.splice(i,1);$("msg").textContent="";render();};$("chips").appendChild(c);});}
+$("form").onsubmit=ev=>{ev.preventDefault();const a=$("a").value.trim(),b=$("b").value.trim();let m="";
+if(!a||!b)m="Enter both names.";else if(a===b)m="Choose two different people.";else if(edges.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))m="That friendship already exists.";else{edges.push([a,b]);$("a").value=$("b").value="";render();}
+$("msg").textContent=m;};
+TESTS.forEach((t,i)=>$("t"+i).onclick=()=>{edges=t.slice();$("msg").textContent="";render();});
+$("clear").onclick=()=>{edges=[];$("msg").textContent="";render();};
+render();
+</script></body></html>
