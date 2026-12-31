@@ -3,6 +3,7 @@
 # Department : Data Science, 5th Semester
 # University : University of Malakand
 # Task No    : 48 - Social Network Analysis
+# Instructor : Eng. Saddam Hussain 
 # Libraries  : pip install networkx matplotlib
 
 import matplotlib
