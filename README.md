@@ -21,6 +21,7 @@
 | Department | Data Science |
 | Semester | 5th |
 | University | University of Malakand |
+| Instructor | Eng. Saddam Hussain 
 | Task No | 48 |
 
 ## Features
